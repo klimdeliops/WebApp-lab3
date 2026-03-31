@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Главная страница</h2>
+
+{% if current_user.is_authenticated %}
+<p>Вы вошли как {{ current_user.id }}</p>
+{% else %}
+<p>Вы не авторизованы</p>
+{% endif %}
+
+{% endblock %}
