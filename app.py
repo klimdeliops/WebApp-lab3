@@ -4,16 +4,16 @@ from flask_login import LoginManager, UserMixin, login_user, login_required, log
 app = Flask(__name__)
 app.secret_key = "supersecretkey"
 
-# ==============================
+
 # Flask-Login настройка
-# ==============================
 login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = "login" 
 
-# ==============================
-# Пользователь (захардкожен)
-# ==============================
+login_manager.login_message = "Пожалуйста, войдите для того, чтобы получить доступ к секретной странице"
+login_manager.login_message_category = "warning" 
+
+# Пользователь
 class User(UserMixin):
     def __init__(self, id):
         self.id = id
@@ -28,16 +28,12 @@ def load_user(user_id):
         return User(user_id)
     return None
 
-# ==============================
 # Главная страница
-# ==============================
 @app.route("/")
 def index():
     return render_template("index.html")
 
-# ==============================
 # Счётчик посещений
-# ==============================
 @app.route("/counter")
 def counter():
     if "visits" in session:
@@ -47,9 +43,7 @@ def counter():
 
     return render_template("counter.html", visits=session["visits"])
 
-# ==============================
 # Логин
-# ==============================
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -70,9 +64,7 @@ def login():
 
     return render_template("login.html")
 
-# ==============================
 # Логаут
-# ==============================
 @app.route("/logout")
 @login_required
 def logout():
@@ -80,16 +72,11 @@ def logout():
     flash("Вы вышли из системы", "info")
     return redirect(url_for("index"))
 
-# ==============================
 # Секретная страница
-# ==============================
 @app.route("/secret")
 @login_required
 def secret():
     return render_template("secret.html")
 
-# ==============================
-# Запуск
-# ==============================
 if __name__ == "__main__":
     app.run(debug=True)
